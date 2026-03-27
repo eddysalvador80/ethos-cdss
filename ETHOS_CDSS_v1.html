@@ -1,0 +1,1572 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ETHOS-CDSS v1 — Evaluación de Riesgo Perioperatorio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:          #0a0e14;
+    --bg2:         #111722;
+    --bg3:         #1a2233;
+    --border:      #1e2d42;
+    --border2:     #2a3f5a;
+    --text:        #c8d8e8;
+    --text2:       #7a9ab8;
+    --text3:       #4a6580;
+    --accent:      #2a7de1;
+    --accent2:     #1a5aaa;
+    --low:         #22c55e;
+    --low-bg:      rgba(34,197,94,0.08);
+    --mid:         #f59e0b;
+    --mid-bg:      rgba(245,158,11,0.08);
+    --high:        #ef4444;
+    --high-bg:     rgba(239,68,68,0.08);
+    --alert:       #f97316;
+    --mono:        'IBM Plex Mono', monospace;
+    --sans:        'IBM Plex Sans', sans-serif;
+    --radius:      6px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* ── HEADER ─────────────────────────────────────────────── */
+  header {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .logo-mark {
+    font-family: var(--mono);
+    font-weight: 600;
+    font-size: 18px;
+    color: var(--accent);
+    letter-spacing: 2px;
+  }
+  .logo-sep { color: var(--border2); }
+  .logo-sub {
+    font-size: 11px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .header-badge {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--mid);
+    border: 1px solid var(--mid);
+    padding: 2px 8px;
+    border-radius: 2px;
+    opacity: 0.7;
+  }
+
+  /* ── LAYOUT ──────────────────────────────────────────────── */
+  .app {
+    display: grid;
+    grid-template-columns: 1fr 360px;
+    gap: 0;
+    min-height: calc(100vh - 56px);
+  }
+
+  /* ── FORM PANEL ──────────────────────────────────────────── */
+  .form-panel {
+    padding: 28px 32px;
+    overflow-y: auto;
+    border-right: 1px solid var(--border);
+  }
+
+  .exclusion-banner {
+    background: rgba(249,115,22,0.08);
+    border: 1px solid rgba(249,115,22,0.25);
+    border-left: 3px solid var(--alert);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    margin-bottom: 24px;
+    font-size: 12px;
+    color: var(--alert);
+  }
+  .exclusion-banner strong { display: block; margin-bottom: 2px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  .domain {
+    margin-bottom: 28px;
+  }
+  .domain-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .domain-num {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--accent);
+    background: rgba(42,125,225,0.1);
+    border: 1px solid rgba(42,125,225,0.2);
+    padding: 2px 7px;
+    border-radius: 2px;
+  }
+  .domain-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: 0.3px;
+  }
+  .domain-src {
+    margin-left: auto;
+    font-size: 10px;
+    color: var(--text3);
+    font-family: var(--mono);
+  }
+
+  /* ── FORM FIELDS ─────────────────────────────────────────── */
+  .field-grid {
+    display: grid;
+    gap: 8px;
+  }
+  .field-grid-2 { grid-template-columns: 1fr 1fr; }
+  .field-grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+
+  .field {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 12px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: all 0.15s;
+    user-select: none;
+    min-height: 38px;
+  }
+  .field:hover { border-color: var(--border2); background: var(--bg3); }
+  .field.active {
+    border-color: var(--accent);
+    background: rgba(42,125,225,0.06);
+  }
+  .field.alert-field.active {
+    border-color: var(--alert);
+    background: rgba(249,115,22,0.06);
+  }
+
+  .field-label {
+    font-size: 12.5px;
+    color: var(--text);
+    flex: 1;
+    line-height: 1.3;
+  }
+  .field-label small {
+    display: block;
+    font-size: 10px;
+    color: var(--text3);
+    margin-top: 1px;
+  }
+
+  .toggle {
+    width: 36px;
+    height: 20px;
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: 10px;
+    position: relative;
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+  .toggle::after {
+    content: '';
+    position: absolute;
+    width: 14px; height: 14px;
+    background: var(--text3);
+    border-radius: 50%;
+    top: 2px; left: 2px;
+    transition: all 0.2s;
+  }
+  .field.active .toggle {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .field.active .toggle::after {
+    left: 18px;
+    background: white;
+  }
+  .field.alert-field.active .toggle {
+    background: var(--alert);
+    border-color: var(--alert);
+  }
+
+  /* ── SELECT / NUMBER FIELDS ──────────────────────────────── */
+  .field-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 12px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    min-height: 38px;
+  }
+  .field-row label {
+    font-size: 12.5px;
+    color: var(--text);
+    flex: 1;
+    line-height: 1.3;
+  }
+  .field-row label small {
+    display: block;
+    font-size: 10px;
+    color: var(--text3);
+  }
+
+  select, input[type="number"] {
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 12px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    outline: none;
+    transition: border-color 0.15s;
+    height: 28px;
+  }
+  select { width: 140px; cursor: pointer; }
+  input[type="number"] { width: 80px; text-align: right; }
+  select:focus, input[type="number"]:focus { border-color: var(--accent); }
+  select option { background: var(--bg3); }
+
+  /* ── ALERT INDICATOR ─────────────────────────────────────── */
+  .alert-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 12px;
+    background: rgba(249,115,22,0.06);
+    border: 1px solid rgba(249,115,22,0.2);
+    border-radius: var(--radius);
+    font-size: 11.5px;
+    color: var(--alert);
+    margin-top: 4px;
+    animation: fadeIn 0.3s ease;
+  }
+  .alert-row::before { content: '⚠'; font-size: 13px; }
+
+  .info-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 7px 12px;
+    background: rgba(42,125,225,0.05);
+    border: 1px solid rgba(42,125,225,0.15);
+    border-radius: var(--radius);
+    font-size: 11.5px;
+    color: var(--text2);
+    margin-top: 4px;
+    animation: fadeIn 0.3s ease;
+  }
+  .info-row::before { content: 'ℹ'; font-size: 13px; color: var(--accent); flex-shrink: 0; margin-top: 1px; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ── ECG CONDITIONAL SECTION ─────────────────────────────── */
+  .ecg-section {
+    margin-top: 8px;
+    padding: 14px;
+    background: rgba(42,125,225,0.04);
+    border: 1px solid rgba(42,125,225,0.15);
+    border-radius: var(--radius);
+    animation: fadeIn 0.3s ease;
+  }
+  .ecg-title {
+    font-size: 11px;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 10px;
+    font-family: var(--mono);
+  }
+
+  /* ── NT-proBNP SECTION ───────────────────────────────────── */
+  .ntprobnp-section {
+    margin-top: 8px;
+    padding: 14px;
+    background: rgba(34,197,94,0.03);
+    border: 1px solid rgba(34,197,94,0.15);
+    border-radius: var(--radius);
+    animation: fadeIn 0.3s ease;
+  }
+  .ntprobnp-title {
+    font-size: 11px;
+    color: var(--low);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 10px;
+    font-family: var(--mono);
+  }
+
+  /* ── RESULT PANEL ────────────────────────────────────────── */
+  .result-panel {
+    padding: 24px 20px;
+    position: sticky;
+    top: 56px;
+    height: calc(100vh - 56px);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* ── RISK GAUGE ──────────────────────────────────────────── */
+  .risk-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    text-align: center;
+  }
+  .risk-label-top {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+  }
+  .risk-gauge {
+    position: relative;
+    width: 140px;
+    height: 140px;
+    margin: 0 auto 14px;
+  }
+  .gauge-svg { width: 140px; height: 140px; transform: rotate(-90deg); }
+  .gauge-bg { fill: none; stroke: var(--bg3); stroke-width: 10; }
+  .gauge-fill {
+    fill: none;
+    stroke-width: 10;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.6s cubic-bezier(0.4,0,0.2,1),
+                stroke 0.4s ease;
+    stroke-dasharray: 339.3;
+    stroke-dashoffset: 339.3;
+  }
+  .gauge-center {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+  }
+  .gauge-pct {
+    font-family: var(--mono);
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 1;
+    transition: color 0.4s;
+  }
+  .gauge-unit {
+    font-size: 11px;
+    color: var(--text3);
+    margin-top: 2px;
+  }
+  .risk-category {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border-radius: 3px;
+    display: inline-block;
+    transition: all 0.4s;
+    font-family: var(--mono);
+  }
+  .cat-low  { color: var(--low);  background: var(--low-bg);  border: 1px solid rgba(34,197,94,0.25); }
+  .cat-mid  { color: var(--mid);  background: var(--mid-bg);  border: 1px solid rgba(245,158,11,0.25); }
+  .cat-high { color: var(--high); background: var(--high-bg); border: 1px solid rgba(239,68,68,0.25); }
+
+  /* ── SCORE BREAKDOWN ─────────────────────────────────────── */
+  .score-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+  }
+  .score-card-title {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+  }
+
+  .rcri-display {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .rcri-score {
+    font-family: var(--mono);
+    font-size: 32px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .rcri-score span { font-size: 14px; color: var(--text3); }
+  .rcri-base {
+    text-align: right;
+  }
+  .rcri-base-pct {
+    font-family: var(--mono);
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--text2);
+  }
+  .rcri-base-lbl { font-size: 10px; color: var(--text3); }
+
+  .rcri-bar-wrap {
+    background: var(--bg3);
+    height: 4px;
+    border-radius: 2px;
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+  .rcri-bar {
+    height: 4px;
+    background: var(--accent);
+    border-radius: 2px;
+    transition: width 0.4s;
+  }
+
+  .factor-list { display: flex; flex-direction: column; gap: 4px; }
+  .factor-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11.5px;
+    padding: 4px 0;
+    color: var(--text3);
+    transition: color 0.2s;
+  }
+  .factor-item.present { color: var(--text); }
+  .factor-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--border2);
+    flex-shrink: 0;
+    transition: background 0.2s;
+  }
+  .factor-item.present .factor-dot { background: var(--accent); }
+
+  /* ── NT-proBNP MODIFIER ──────────────────────────────────── */
+  .modifier-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    font-size: 12px;
+  }
+  .modifier-card-title {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+  .modifier-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .modifier-row:last-child { border-bottom: none; }
+  .modifier-label { color: var(--text2); font-size: 11.5px; }
+  .modifier-val {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .modifier-applied { color: var(--mid); }
+
+  /* ── ALERTS PANEL ────────────────────────────────────────── */
+  .alerts-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+  }
+  .alerts-card-title {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+  }
+  .alert-item {
+    font-size: 11.5px;
+    padding: 7px 10px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+    line-height: 1.4;
+    animation: fadeIn 0.3s ease;
+  }
+  .alert-item:last-child { margin-bottom: 0; }
+  .alert-critical { background: rgba(239,68,68,0.08); border-left: 3px solid var(--high); color: #fca5a5; }
+  .alert-warning  { background: rgba(249,115,22,0.08); border-left: 3px solid var(--alert); color: #fdba74; }
+  .alert-info     { background: rgba(42,125,225,0.08); border-left: 3px solid var(--accent); color: var(--text2); }
+  .alert-suggest  { background: rgba(34,197,94,0.06); border-left: 3px solid var(--low); color: #86efac; }
+  .alert-empty { font-size: 11.5px; color: var(--text3); font-style: italic; }
+
+  /* ── DISCLAIMER ──────────────────────────────────────────── */
+  .disclaimer {
+    font-size: 10px;
+    color: var(--text3);
+    line-height: 1.5;
+    padding: 10px 12px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  .disclaimer strong { color: var(--text2); display: block; margin-bottom: 3px; }
+
+  /* ── DIVIDER ─────────────────────────────────────────────── */
+  .divider { height: 1px; background: var(--border); margin: 4px 0; }
+
+  /* ── SECTION SPACER ──────────────────────────────────────── */
+  .spacer { height: 8px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <span class="logo-mark">ETHOS</span>
+    <span class="logo-sep">·</span>
+    <span class="logo-sub">CDSS Perioperatorio — HHHA Temuco</span>
+  </div>
+  <span class="header-badge">FASE 1 — VALIDACIÓN PENDIENTE</span>
+</header>
+
+<div class="app">
+
+  <!-- ══════════════════════════════════════════════════════════
+       FORM PANEL
+  ═══════════════════════════════════════════════════════════ -->
+  <div class="form-panel">
+
+    <div class="exclusion-banner">
+      <strong>Criterios de exclusión</strong>
+      No aplicar en: cirugía cardíaca · cirugía obstétrica · cirugía pediátrica (&lt;18 años) · reanimación cardiopulmonar activa
+    </div>
+
+    <!-- DOMINIO 1: RCRI -->
+    <div class="domain">
+      <div class="domain-header">
+        <span class="domain-num">D1</span>
+        <span class="domain-title">Comorbilidades Cardiovasculares — RCRI</span>
+        <span class="domain-src">Lee et al. 1999</span>
+      </div>
+      <div class="field-grid">
+        <div class="field" id="f-ci" onclick="toggle('ci')">
+          <div class="field-label">Cardiopatía isquémica conocida
+            <small>Historia de IAM, angina, PCI, CABG, Q patológicas en ECG</small>
+          </div>
+          <div class="toggle"></div>
+        </div>
+        <div class="field" id="f-ic" onclick="toggle('ic')">
+          <div class="field-label">Insuficiencia cardíaca
+            <small>Diagnóstico previo o hallazgos actuales compatibles</small>
+          </div>
+          <div class="toggle"></div>
+        </div>
+        <div class="field" id="f-ecv" onclick="toggle('ecv')">
+          <div class="field-label">Enfermedad cerebrovascular
+            <small>Historia de ACV isquémico, AIT o amaurosis fugax</small>
+          </div>
+          <div class="toggle"></div>
+        </div>
+        <div class="field" id="f-dm" onclick="toggle('dm')">
+          <div class="field-label">Diabetes mellitus con insulina
+            <small>DM tipo 1 o tipo 2 en tratamiento con insulina</small>
+          </div>
+          <div class="toggle"></div>
+        </div>
+        <div class="field" id="f-cr" onclick="toggle('cr')">
+          <div class="field-label">Creatinina preoperatoria &gt; 2.0 mg/dL
+            <small>O TFGe &lt; 30 mL/min/1.73m² o paciente en diálisis</small>
+          </div>
+          <div class="toggle"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DOMINIO 2: LABORATORIO -->
+    <div class="domain">
+      <div class="domain-header">
+        <span class="domain-num">D2</span>
+        <span class="domain-title">Laboratorio Extendido</span>
+        <span class="domain-src">Graeßner 2023 · Duceppe 2017</span>
+      </div>
+
+      <div class="field-grid">
+        <div class="field-row">
+          <label>Hemoglobina preoperatoria
+            <small>Objetivo: ≥13 g/dL hombre, ≥12 g/dL mujer (OMS)</small>
+          </label>
+          <input type="number" id="hb" min="4" max="20" step="0.1" placeholder="g/dL"
+                 oninput="updateAlerts()">
+        </div>
+        <div class="field-row">
+          <label>PCR preoperatoria
+            <small>Riesgo aumenta desde ~5–10 mg/L</small>
+          </label>
+          <input type="number" id="pcr" min="0" max="500" step="0.1" placeholder="mg/L"
+                 oninput="updateAlerts()">
+        </div>
+      </div>
+
+      <div class="spacer"></div>
+
+      <!-- NT-proBNP toggle -->
+      <div class="field-row">
+        <label>NT-proBNP / BNP disponible
+          <small>Medir si: ≥65 años, ECV, o RCRI ≥1 (Duceppe 2017, Rec.7)</small>
+        </label>
+        <input type="checkbox" id="ntprobnp-avail" onchange="toggleNTproBNP()"
+               style="width:18px;height:18px;cursor:pointer;accent-color:var(--accent)">
+      </div>
+
+      <div id="ntprobnp-section" class="ntprobnp-section" style="display:none">
+        <div class="ntprobnp-title">NT-proBNP / BNP — Modificador del score</div>
+        <div class="field-grid field-grid-2">
+          <div class="field-row">
+            <label>NT-proBNP</label>
+            <input type="number" id="ntprobnp" min="0" max="50000" placeholder="ng/L"
+                   oninput="calculate()">
+          </div>
+          <div class="field-row">
+            <label>BNP (alternativa)</label>
+            <input type="number" id="bnp" min="0" max="10000" placeholder="ng/L"
+                   oninput="calculate()">
+          </div>
+        </div>
+        <div class="info-row" style="margin-top:8px">
+          Umbral de riesgo elevado: NT-proBNP ≥ 300 ng/L o BNP ≥ 92 ng/L → riesgo muerte/IAM 30d: 21.8% (vs 4.9% si normal). OR calculado = 5.41.
+        </div>
+      </div>
+
+      <div id="ntprobnp-suggest" style="display:none" class="info-row" style="margin-top:8px">
+        Este paciente cumple criterios CCS 2017 para medición de NT-proBNP/BNP preoperatorio.
+      </div>
+    </div>
+
+    <!-- DOMINIO 3: SIGNOS VITALES -->
+    <div class="domain">
+      <div class="domain-header">
+        <span class="domain-num">D3</span>
+        <span class="domain-title">Signos Vitales y Estado Funcional</span>
+        <span class="domain-src">ESC 2022</span>
+      </div>
+
+      <div class="field-grid field-grid-2">
+        <div class="field-row">
+          <label>FC (lpm)</label>
+          <input type="number" id="fc" min="20" max="250" placeholder="lpm" oninput="updateAlerts()">
+        </div>
+        <div class="field-row">
+          <label>SpO₂ (%)</label>
+          <input type="number" id="spo2" min="50" max="100" placeholder="%" oninput="updateAlerts()">
+        </div>
+        <div class="field-row">
+          <label>PAS (mmHg)</label>
+          <input type="number" id="pas" min="50" max="300" placeholder="mmHg" oninput="updateAlerts()">
+        </div>
+        <div class="field-row">
+          <label>PAD (mmHg)</label>
+          <input type="number" id="pad" min="30" max="200" placeholder="mmHg" oninput="updateAlerts()">
+        </div>
+        <div class="field-row">
+          <label>Temperatura (°C)</label>
+          <input type="number" id="temp" min="30" max="42" step="0.1" placeholder="°C" oninput="updateAlerts()">
+        </div>
+      </div>
+
+      <div class="spacer"></div>
+
+      <div class="field alert-field" id="f-escaleras" onclick="toggle('escaleras')">
+        <div class="field-label">¿Puede subir 2 tramos de escaleras sin detenerse?
+          <small>Capacidad funcional — ESC 2022 Clase IIa, Nivel B</small>
+        </div>
+        <div class="toggle"></div>
+      </div>
+      <div id="alert-escaleras" style="display:none" class="alert-row">
+        Capacidad funcional reducida. Considerar prehabilitación si cirugía electiva con ≥4 semanas de margen.
+      </div>
+    </div>
+
+    <!-- DOMINIO 4: ECG -->
+    <div class="domain">
+      <div class="domain-header">
+        <span class="domain-num">D4</span>
+        <span class="domain-title">ECG Categórico</span>
+        <span class="domain-src">Harris 2024 · Perrone 2022</span>
+      </div>
+
+      <div id="ecg-suggest" class="info-row" style="display:none">
+        Este paciente cumple criterios para solicitar ECG preoperatorio de 12 derivaciones. ¿Desea ingresar los hallazgos?
+      </div>
+
+      <div class="field-row" style="margin-top:8px">
+        <label>¿ECG disponible?</label>
+        <input type="checkbox" id="ecg-avail" onchange="toggleECG()"
+               style="width:18px;height:18px;cursor:pointer;accent-color:var(--accent)">
+      </div>
+
+      <div id="ecg-section" class="ecg-section" style="display:none">
+        <div class="ecg-title">Hallazgos del ECG</div>
+        <div class="field-grid">
+
+          <div class="field-row">
+            <label>Ritmo cardíaco</label>
+            <select id="ecg-ritmo" onchange="updateAlerts()">
+              <option value="">Seleccionar</option>
+              <option value="sinusal">Sinusal normal</option>
+              <option value="fa">Fibrilación auricular</option>
+              <option value="flutter">Flutter auricular</option>
+              <option value="marcapaso">Ritmo de marcapaso</option>
+              <option value="otro">Otro</option>
+            </select>
+          </div>
+
+          <div class="field-row">
+            <label>Bloqueo de rama</label>
+            <select id="ecg-br" onchange="updateAlerts()">
+              <option value="">Sin bloqueo</option>
+              <option value="bcrd">BCRD completo</option>
+              <option value="bcri">BCRI completo</option>
+              <option value="incompleto">Bloqueo incompleto</option>
+              <option value="hemi">Hemibloqueo anterior</option>
+            </select>
+          </div>
+
+          <div class="field-row">
+            <label>Bloqueo AV</label>
+            <select id="ecg-bav" onchange="updateAlerts()">
+              <option value="">Ausente</option>
+              <option value="bav1">BAV 1° grado (PR >200ms)</option>
+              <option value="bav2m1">BAV 2° Mobitz I</option>
+              <option value="bav2m2">BAV 2° Mobitz II</option>
+              <option value="bav3">BAV 3° (completo)</option>
+            </select>
+          </div>
+
+          <div class="field-row">
+            <label>Cambios isquémicos</label>
+            <select id="ecg-isq" onchange="updateAlerts()">
+              <option value="">Ausentes</option>
+              <option value="infra">Infradesnivel ST</option>
+              <option value="supra">Supradesnivel ST</option>
+              <option value="inv-t">Inversión onda T</option>
+              <option value="q-pat">Ondas Q patológicas</option>
+            </select>
+          </div>
+
+          <div class="field-row">
+            <label>QTc (ms)</label>
+            <input type="number" id="ecg-qtc" min="280" max="700" placeholder="ms" oninput="updateAlerts()">
+          </div>
+
+          <div class="field" id="f-hvi" onclick="toggle('hvi')">
+            <div class="field-label">HVI (Sokolow-Lyon ≥35 mm)</div>
+            <div class="toggle"></div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- DOMINIO 5: CIRUGÍA -->
+    <div class="domain">
+      <div class="domain-header">
+        <span class="domain-num">D5</span>
+        <span class="domain-title">Tipo y Urgencia de Cirugía</span>
+        <span class="domain-src">ESC 2022 Tabla 5 · Lee 1999</span>
+      </div>
+
+      <div class="field-grid">
+        <div class="field-row">
+          <label>Urgencia quirúrgica</label>
+          <select id="urgencia" onchange="calculate()">
+            <option value="electiva">Electiva</option>
+            <option value="urgente">Urgente (6–24h)</option>
+            <option value="emergencia">Emergencia (&lt;6h)</option>
+            <option value="salvage">Salvage</option>
+          </select>
+        </div>
+
+        <div class="field-row">
+          <label>Nivel de riesgo quirúrgico
+            <small>Tabla 5, ESC 2022 (Halvorsen et al.)</small>
+          </label>
+          <select id="riesgo-cx" onchange="calculate()">
+            <option value="bajo">Bajo &lt;1% (mama, tiroides, ortop. menor)</option>
+            <option value="intermedio" selected>Intermedio 1–5% (colecistectomía, cadera, columna)</option>
+            <option value="alto">Alto &gt;5% (vascular, esofaguectomía, peritonitis)</option>
+          </select>
+        </div>
+
+        <div class="field-row">
+          <label>Duración estimada</label>
+          <select id="duracion" onchange="updateAlerts()">
+            <option value="<1h">Menos de 1 hora</option>
+            <option value="1-2h">1 a 2 horas</option>
+            <option value="2-3h">2 a 3 horas</option>
+            <option value=">3h">Más de 3 horas</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Cirugía alto riesgo como componente RCRI -->
+      <div class="spacer"></div>
+      <div class="field" id="f-cx-alto" onclick="toggle('cx-alto')">
+        <div class="field-label">Cirugía de alto riesgo (componente RCRI)
+          <small>Intraperitoneal · intratorácica · vascular suprainguinal</small>
+        </div>
+        <div class="toggle"></div>
+      </div>
+    </div>
+
+    <!-- DOMINIO 6: CONTEXTO -->
+    <div class="domain">
+      <div class="domain-header">
+        <span class="domain-num">D6</span>
+        <span class="domain-title">Variables Contextuales</span>
+        <span class="domain-src">Graeßner 2023 · Davis 2025 · Khor 2023</span>
+      </div>
+
+      <div class="field-grid">
+        <!-- ASA con sugerencia automática -->
+        <div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;">
+            <label style="font-size:12.5px;color:var(--text);flex:1;">
+              ASA Physical Status
+              <small style="display:block;font-size:10px;color:var(--text3);">Definiciones oficiales ASA 2020 — sugerencia automática</small>
+            </label>
+            <select id="asa" onchange="asaManualChange()" style="width:160px;">
+              <option value="">No asignado</option>
+              <option value="1">ASA I — Sano</option>
+              <option value="2">ASA II — Leve</option>
+              <option value="3">ASA III — Severo</option>
+              <option value="4">ASA IV — Amenaza vital</option>
+              <option value="5">ASA V — Moribundo</option>
+            </select>
+          </div>
+          <!-- Sugerencia automática -->
+          <div id="asa-suggestion" style="display:none;padding:7px 10px;background:rgba(42,125,225,0.07);border:1px solid rgba(42,125,225,0.2);border-radius:4px;font-size:11px;color:var(--text2);">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <span id="asa-suggest-text"></span>
+              <button onclick="acceptASASuggestion()" style="background:var(--accent);color:white;border:none;padding:3px 10px;border-radius:3px;font-size:11px;cursor:pointer;font-family:var(--mono);white-space:nowrap;flex-shrink:0;">Aceptar</button>
+            </div>
+            <div id="asa-suggest-reason" style="font-size:10px;color:var(--text3);margin-top:4px;line-height:1.4;"></div>
+          </div>
+          <!-- Override manual -->
+          <div id="asa-manual-notice" style="display:none;padding:5px 10px;background:rgba(245,158,11,0.06);border:1px solid rgba(245,158,11,0.15);border-radius:4px;font-size:10px;color:var(--mid);margin-top:6px;">
+            ASA asignado manualmente por el clínico. La sugerencia automática está desactivada para este campo.
+            <span onclick="resetASAManual()" style="cursor:pointer;text-decoration:underline;margin-left:6px;">Restablecer sugerencia</span>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <label>IMC
+            <small>Riesgo aumentado &lt;18.5 y ≥40</small>
+          </label>
+          <input type="number" id="imc" min="10" max="80" step="0.1" placeholder="kg/m²"
+                 oninput="updateAlerts()">
+        </div>
+
+        <div class="field-row">
+          <label>Clinical Frailty Scale (CFS)
+            <small>≥5 = fragilidad clínicamente significativa</small>
+          </label>
+          <select id="cfs" onchange="updateAlerts()">
+            <option value="">No evaluado</option>
+            <option value="1">1 — Muy en forma</option>
+            <option value="2">2 — En forma</option>
+            <option value="3">3 — Manejando bien</option>
+            <option value="4">4 — Vulnerable</option>
+            <option value="5">5 — Levemente frágil</option>
+            <option value="6">6 — Moderadamente frágil</option>
+            <option value="7">7 — Severamente frágil</option>
+            <option value="8">8 — Muy severamente frágil</option>
+          </select>
+        </div>
+
+        <div class="field-row">
+          <label>Ruralidad</label>
+          <select id="ruralidad" onchange="updateAlerts()">
+            <option value="urbano">Urbano</option>
+            <option value="rural-cercano">Rural cercano (&lt;50 km)</option>
+            <option value="rural-lejano">Rural lejano (50–150 km)</option>
+            <option value="rural-muy-lejano">Rural muy lejano (&gt;150 km)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="spacer"></div>
+
+      <div class="field-grid field-grid-2">
+        <div class="field" id="f-mapuche" onclick="toggle('mapuche')">
+          <div class="field-label">Paciente Mapuche
+            <small>Autoidentificación</small>
+          </div>
+          <div class="toggle"></div>
+        </div>
+        <div class="field" id="f-cancer" onclick="toggle('cancer')">
+          <div class="field-label">Cáncer activo
+            <small>En tratamiento o con metástasis</small>
+          </div>
+          <div class="toggle"></div>
+        </div>
+        <div class="field" id="f-epoc" onclick="toggle('epoc')">
+          <div class="field-label">EPOC / Enf. pulmonar crónica
+            <small>Diagnóstico confirmado</small>
+          </div>
+          <div class="toggle"></div>
+        </div>
+        <div class="field" id="f-tabaco" onclick="toggle('tabaco')">
+          <div class="field-label">Tabaquismo activo</div>
+          <div class="toggle"></div>
+        </div>
+        <div class="field" id="f-polimed" onclick="toggle('polimed')">
+          <div class="field-label">Polimedicación (≥5 fármacos)</div>
+          <div class="toggle"></div>
+        </div>
+        <div class="field" id="f-dm2" onclick="toggle('dm2')">
+          <div class="field-label">DM sin insulina
+            <small>Antidiabéticos orales o dieta</small>
+          </div>
+          <div class="toggle"></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /form-panel -->
+
+  <!-- ══════════════════════════════════════════════════════════
+       RESULT PANEL
+  ═══════════════════════════════════════════════════════════ -->
+  <div class="result-panel">
+
+    <!-- RISK GAUGE -->
+    <div class="risk-card">
+      <div class="risk-label-top">Probabilidad ETHOS v1</div>
+      <div class="risk-gauge">
+        <svg class="gauge-svg" viewBox="0 0 120 120">
+          <circle class="gauge-bg" cx="60" cy="60" r="54"/>
+          <circle class="gauge-fill" id="gauge-fill" cx="60" cy="60" r="54"/>
+        </svg>
+        <div class="gauge-center">
+          <div class="gauge-pct" id="gauge-pct">—</div>
+          <div class="gauge-unit">MACE 30d</div>
+        </div>
+      </div>
+      <div id="risk-category" class="risk-category cat-low">—</div>
+    </div>
+
+    <!-- SCORE BREAKDOWN -->
+    <div class="score-card">
+      <div class="score-card-title">Score RCRI — Lee et al. 1999</div>
+      <div class="rcri-display">
+        <div>
+          <div class="rcri-score" id="rcri-score">0 <span>/ 6</span></div>
+          <div style="font-size:10px;color:var(--text3);margin-top:2px">puntos</div>
+        </div>
+        <div class="rcri-base">
+          <div class="rcri-base-pct" id="rcri-base-pct">0.5%</div>
+          <div class="rcri-base-lbl">riesgo basal</div>
+        </div>
+      </div>
+      <div class="rcri-bar-wrap">
+        <div class="rcri-bar" id="rcri-bar" style="width:8.3%"></div>
+      </div>
+      <div class="factor-list" id="factor-list"></div>
+    </div>
+
+    <!-- NT-proBNP MODIFIER -->
+    <div class="modifier-card" id="modifier-card" style="display:none">
+      <div class="modifier-card-title">Modificador NT-proBNP</div>
+      <div class="modifier-row">
+        <span class="modifier-label">OR aplicado</span>
+        <span class="modifier-val modifier-applied" id="mod-or">5.41×</span>
+      </div>
+      <div class="modifier-row">
+        <span class="modifier-label">Odds base</span>
+        <span class="modifier-val" id="mod-odds-base">—</span>
+      </div>
+      <div class="modifier-row">
+        <span class="modifier-label">Odds ajustado</span>
+        <span class="modifier-val" id="mod-odds-adj">—</span>
+      </div>
+      <div style="font-size:10px;color:var(--text3);margin-top:8px;line-height:1.4">
+        OR derivado de contraste de riesgo absoluto. Duceppe et al. 2017. Asume independencia con RCRI.
+      </div>
+    </div>
+
+    <!-- ALERTS -->
+    <div class="alerts-card">
+      <div class="alerts-card-title">Alertas Clínicas y Modificadores</div>
+      <div id="alerts-container">
+        <div class="alert-empty">Complete el formulario para ver alertas.</div>
+      </div>
+    </div>
+
+    <!-- DISCLAIMER -->
+    <div class="disclaimer">
+      <strong>Limitaciones declaradas — ETHOS-CDSS v1</strong>
+      Pesos derivados de fuentes heterogéneas (Boston 1989–1994 para RCRI; Canadá 2017 para NT-proBNP). OR NT-proBNP calculado de riesgo absoluto entre grupos, no de beta multivariable. Pendiente calibración local con datos HHHA (Fase 2). Herramienta de apoyo — no reemplaza el juicio clínico. Ref: Lee et al. Circulation 1999 · Duceppe et al. Can J Cardiol 2017 · Halvorsen et al. Eur Heart J 2022.
+    </div>
+
+  </div><!-- /result-panel -->
+
+</div><!-- /app -->
+
+<script>
+// ── STATE ─────────────────────────────────────────────────────
+const state = {
+  ci: false, ic: false, ecv: false, dm: false, cr: false,
+  'cx-alto': false, escaleras: false, hvi: false,
+  mapuche: false, cancer: false, epoc: false,
+  tabaco: false, polimed: false, dm2: false
+};
+
+// ── TOGGLE ────────────────────────────────────────────────────
+function toggle(key) {
+  state[key] = !state[key];
+  const el = document.getElementById('f-' + key);
+  if (el) el.classList.toggle('active', state[key]);
+
+  // escaleras alert
+  if (key === 'escaleras') {
+    const a = document.getElementById('alert-escaleras');
+    if (a) a.style.display = state[key] ? 'none' : 'none'; // handled in updateAlerts
+  }
+  calculate();
+}
+
+// ── RIESGO BASAL RCRI ─────────────────────────────────────────
+function getBaseRisk(score) {
+  if (score === 0) return 0.005;
+  if (score === 1) return 0.011;
+  if (score === 2) return 0.055;
+  return 0.100;
+}
+
+// ── CALCULATE ─────────────────────────────────────────────────
+function calculate() {
+  // RCRI score
+  const rcri = (state.ci ? 1 : 0) + (state.ic ? 1 : 0) +
+               (state.ecv ? 1 : 0) + (state.dm ? 1 : 0) +
+               (state.cr ? 1 : 0) + (state['cx-alto'] ? 1 : 0);
+
+  const pBase = getBaseRisk(rcri);
+  let oddsBase = pBase / (1 - pBase);
+  let oddsAdj = oddsBase;
+  let ntUsed = false;
+
+  // NT-proBNP modifier
+  const ntAvail = document.getElementById('ntprobnp-avail').checked;
+  const ntVal = parseFloat(document.getElementById('ntprobnp').value) || 0;
+  const bnpVal = parseFloat(document.getElementById('bnp').value) || 0;
+
+  const OR_NT = 5.41;
+  if (ntAvail && (ntVal >= 300 || bnpVal >= 92)) {
+    oddsAdj = oddsBase * OR_NT;
+    ntUsed = true;
+  }
+
+  const pEthos = oddsAdj / (1 + oddsAdj);
+  const pPct = (pEthos * 100).toFixed(1);
+
+  // Urgencia modifier (display only)
+  const urgencia = document.getElementById('urgencia').value;
+
+  // Update gauge
+  const circumference = 2 * Math.PI * 54; // 339.3
+  const fill = document.getElementById('gauge-fill');
+  const cat = document.getElementById('risk-category');
+  const gaugeP = document.getElementById('gauge-pct');
+
+  let color, catText, catClass;
+  if (pEthos < 0.01) {
+    color = '#22c55e'; catText = 'BAJO'; catClass = 'cat-low';
+  } else if (pEthos < 0.05) {
+    color = '#f59e0b'; catText = 'INTERMEDIO'; catClass = 'cat-mid';
+  } else {
+    color = '#ef4444'; catText = 'ALTO'; catClass = 'cat-high';
+  }
+
+  // Gauge arc: map 0-50% risk to full arc
+  const displayFraction = Math.min(pEthos / 0.50, 1);
+  const offset = circumference * (1 - displayFraction);
+  fill.style.strokeDashoffset = offset;
+  fill.style.stroke = color;
+
+  gaugeP.style.color = color;
+  gaugeP.textContent = pEthos > 0 ? pPct + '%' : '—';
+
+  cat.textContent = urgencia === 'emergencia' || urgencia === 'salvage'
+    ? catText + ' ·  ' + urgencia.toUpperCase()
+    : catText;
+  cat.className = 'risk-category ' + catClass;
+
+  // RCRI display
+  document.getElementById('rcri-score').innerHTML = rcri + ' <span>/ 6</span>';
+  document.getElementById('rcri-base-pct').textContent = (pBase * 100).toFixed(1) + '%';
+  document.getElementById('rcri-bar').style.width = (rcri / 6 * 100) + '%';
+
+  // Factor list
+  const factors = [
+    { key: 'ci',     label: 'Cardiopatía isquémica' },
+    { key: 'ic',     label: 'Insuficiencia cardíaca' },
+    { key: 'ecv',    label: 'Enf. cerebrovascular' },
+    { key: 'dm',     label: 'DM con insulina' },
+    { key: 'cr',     label: 'Creatinina > 2.0 mg/dL' },
+    { key: 'cx-alto', label: 'Cirugía alto riesgo' },
+  ];
+  const fl = document.getElementById('factor-list');
+  fl.innerHTML = factors.map(f =>
+    `<div class="factor-item ${state[f.key] ? 'present' : ''}">
+      <div class="factor-dot"></div>${f.label}
+     </div>`
+  ).join('');
+
+  // NT-proBNP modifier card
+  const mc = document.getElementById('modifier-card');
+  if (ntUsed) {
+    mc.style.display = 'block';
+    document.getElementById('mod-odds-base').textContent = oddsBase.toFixed(5);
+    document.getElementById('mod-odds-adj').textContent = oddsAdj.toFixed(5);
+  } else {
+    mc.style.display = 'none';
+  }
+
+  // NT-proBNP suggestion
+  const suggest = document.getElementById('ntprobnp-suggest');
+  if (!ntAvail && (state.ci || state.ic || state.ecv || state.dm || state.cr ||
+                   rcri >= 1 || parseInt(document.querySelector('#d6-age')?.value || 0) >= 65)) {
+    suggest.style.display = 'flex';
+  } else {
+    suggest.style.display = 'none';
+  }
+
+  updateAlerts();
+}
+
+// ── TOGGLE NT-proBNP ──────────────────────────────────────────
+function toggleNTproBNP() {
+  const avail = document.getElementById('ntprobnp-avail').checked;
+  document.getElementById('ntprobnp-section').style.display = avail ? 'block' : 'none';
+  calculate();
+}
+
+// ── TOGGLE ECG ────────────────────────────────────────────────
+function toggleECG() {
+  const avail = document.getElementById('ecg-avail').checked;
+  document.getElementById('ecg-section').style.display = avail ? 'block' : 'none';
+  updateAlerts();
+}
+
+// ── UPDATE ALERTS ─────────────────────────────────────────────
+function updateAlerts() {
+  const alerts = [];
+
+  // Signos vitales
+  const fc = parseFloat(document.getElementById('fc').value);
+  const spo2 = parseFloat(document.getElementById('spo2').value);
+  const pas = parseFloat(document.getElementById('pas').value);
+  const pad = parseFloat(document.getElementById('pad').value);
+  const temp = parseFloat(document.getElementById('temp').value);
+
+  if (!isNaN(spo2) && spo2 < 90)
+    alerts.push({ type: 'critical', text: 'SpO₂ < 90%: Hipoxemia en reposo. Contraindicación relativa de anestesia general sin optimización previa. Identificar y tratar causa.' });
+  else if (!isNaN(spo2) && spo2 < 95)
+    alerts.push({ type: 'warning', text: 'SpO₂ 90–94%: Saturación límite. Evaluar causa (EPOC, IC, obesidad). Optimizar función respiratoria preoperatoria.' });
+
+  if (!isNaN(pas) && (pas >= 180 || (!isNaN(pad) && pad >= 110)))
+    alerts.push({ type: 'warning', text: 'HTA estadio 3 (PAS ≥180 o PAD ≥110): Considerar optimización tensional antes de cirugía electiva. Screening de daño de órgano blanco (ESC 2022, Clase I, Nivel C).' });
+  else if (!isNaN(pas) && pas >= 140)
+    alerts.push({ type: 'info', text: 'HTA estadio 1–2 (PAS 140–179): Las guías ESC 2022 NO recomiendan diferir la cirugía (Clase III, Nivel C). Asegurar continuidad de antihipertensivos el día de la cirugía.' });
+
+  if (!isNaN(fc) && fc > 100)
+    alerts.push({ type: 'warning', text: 'Taquicardia en reposo (FC > 100 lpm): Descartar anemia, hipovolemia, dolor, IC descompensada, FA. La taquicardia sostenida es mecanismo de MINS.' });
+  else if (!isNaN(fc) && fc < 50)
+    alerts.push({ type: 'warning', text: 'Bradicardia significativa (FC < 50 lpm): Descartar BAV de alto grado, hipotiroidismo o fármacos. Evaluar necesidad de marcapaso temporal.' });
+
+  if (!isNaN(temp) && temp >= 38)
+    alerts.push({ type: 'critical', text: 'Fiebre ≥38°C: Diferir cirugía electiva hasta identificar y tratar foco infeccioso. La sepsis es causa reconocida de MINS.' });
+
+  // Capacidad funcional
+  if (!state.escaleras)
+    alerts.push({ type: 'warning', text: 'Capacidad funcional reducida: incapaz de subir 2 tramos de escaleras. En cirugía electiva con ≥4 semanas de margen, considerar prehabilitación multimodal (ESC 2022, Clase IIa, Nivel B).' });
+
+  // Hemoglobina
+  const hb = parseFloat(document.getElementById('hb').value);
+  if (!isNaN(hb)) {
+    if (hb < 8)
+      alerts.push({ type: 'critical', text: 'Anemia severa (Hb < 8 g/dL): Diferir cirugía electiva. Evaluar causa e iniciar tratamiento. Hierro IV ± eritropoyetina. Curva en U: objetivo rango OMS (≥13♂, ≥12♀).' });
+    else if (hb < 10)
+      alerts.push({ type: 'warning', text: 'Anemia moderada (Hb 8–10 g/dL): Optimizar con hierro IV ± eritropoyetina ≥2–4 semanas antes. Curva en U: objetivo rango OMS.' });
+    else if (hb < 13)
+      alerts.push({ type: 'suggest', text: 'Anemia leve (Hb 10–13 g/dL): Evaluar ferritina y saturación de transferrina. Hierro oral si tiempo suficiente, IV si < 4 semanas para la cirugía.' });
+  }
+
+  // PCR
+  const pcr = parseFloat(document.getElementById('pcr').value);
+  if (!isNaN(pcr)) {
+    if (pcr > 50)
+      alerts.push({ type: 'critical', text: 'PCR marcadamente elevada (> 50 mg/L): Descartar proceso infeccioso/inflamatorio activo. Diferir cirugía electiva hasta identificar causa.' });
+    else if (pcr >= 10)
+      alerts.push({ type: 'warning', text: 'PCR elevada (10–50 mg/L): Sugiere inflamación sistémica. Identificar causa antes de cirugía electiva. La PCR es 3er predictor más importante del modelo ML (Graeßner 2023).' });
+    else if (pcr >= 5)
+      alerts.push({ type: 'info', text: 'PCR 5–10 mg/L: Riesgo comienza a aumentar a partir de este rango (Graeßner 2023, PDP). Vigilar contexto clínico.' });
+  }
+
+  // ASA
+  const asa = document.getElementById('asa').value;
+  if (asa === '4')
+    alerts.push({ type: 'warning', text: 'ASA IV: Enfermedad sistémica severa que amenaza la vida. Evaluación multidisciplinaria preoperatoria recomendada.' });
+  else if (asa === '5')
+    alerts.push({ type: 'critical', text: 'ASA V: Cirugía de rescate. El score de riesgo tiene utilidad limitada — la decisión quirúrgica está determinada por la amenaza vital.' });
+
+  // IMC
+  const imc = parseFloat(document.getElementById('imc').value);
+  if (!isNaN(imc)) {
+    if (imc < 18.5)
+      alerts.push({ type: 'warning', text: 'Bajo peso / Desnutrición (IMC < 18.5): Predictor independiente de mortalidad. Si cirugía electiva, considerar soporte nutricional ≥2–4 semanas antes (prehabilitación nutricional).' });
+    else if (imc >= 40)
+      alerts.push({ type: 'info', text: 'Obesidad mórbida (IMC ≥40): Riesgo aumentado de complicaciones respiratorias y de herida. Evaluar SAOS. Planificación anestésica específica requerida.' });
+  }
+
+  // Fragilidad
+  const cfs = parseInt(document.getElementById('cfs').value);
+  if (!isNaN(cfs) && cfs >= 5)
+    alerts.push({ type: 'warning', text: 'Fragilidad clínicamente significativa (CFS ≥5): Predictor independiente de mortalidad y complicaciones. En cirugía electiva, considerar prehabilitación multimodal.' });
+
+  // Duración
+  const dur = document.getElementById('duracion').value;
+  if (dur === '>3h')
+    alerts.push({ type: 'info', text: 'Cirugía > 3 horas: Riesgo aumentado de hipotensión intraoperatoria sostenida, hipotermia y pérdida de sangre. Considerar monitoreo invasivo de PA.' });
+
+  // ECG hallazgos
+  if (document.getElementById('ecg-avail').checked) {
+    const ritmo = document.getElementById('ecg-ritmo').value;
+    const br = document.getElementById('ecg-br').value;
+    const bav = document.getElementById('ecg-bav').value;
+    const isq = document.getElementById('ecg-isq').value;
+    const qtc = parseFloat(document.getElementById('ecg-qtc').value);
+
+    if (ritmo === 'fa' || ritmo === 'flutter')
+      alerts.push({ type: 'warning', text: 'FA/Flutter auricular preoperatorio: Verificar control de FC (objetivo < 110 lpm). Revisar anticoagulación y manejo perioperatorio del anticoagulante.' });
+    if (ritmo === 'marcapaso')
+      alerts.push({ type: 'info', text: 'Ritmo de marcapaso: Verificar tipo, indicación y último control del dispositivo. Coordinación cardiología/electrofisiología — especialmente uso de electrocauterio.' });
+    if (br === 'bcri')
+      alerts.push({ type: 'warning', text: 'BCRI: Si de reciente diagnóstico o fecha desconocida, descartar cardiopatía isquémica o miocardiopatía. QRS prolongado es predictor de eventos adversos (Harris 2024).' });
+    if (bav === 'bav2m2' || bav === 'bav3')
+      alerts.push({ type: 'critical', text: 'BAV de alto grado: Riesgo de asistolia intraoperatoria. Evaluación electrofisiología obligatoria antes de cirugía electiva. Considerar marcapaso profiláctico.' });
+    if (isq === 'supra')
+      alerts.push({ type: 'critical', text: 'CONTRAINDICACIÓN ABSOLUTA: Supradesnivel ST en ECG preoperatorio. Descartar SCACEST de forma inmediata. Activar protocolo de urgencia cardiológica.' });
+    if (isq === 'infra' || isq === 'inv-t')
+      alerts.push({ type: 'warning', text: 'Cambios isquémicos (infradesn. ST / inversión T): Descartar SCASEST o isquemia activa. Si agudos: diferir cirugía electiva. Si crónicos documentados: riesgo cardiovascular elevado.' });
+    if (!isNaN(qtc) && qtc > 500)
+      alerts.push({ type: 'critical', text: 'QTc > 500 ms: Riesgo significativo de Torsades de Pointes. Revisar fármacos que prolongan QTc. Corregir hipopotasemia e hipomagnesemia. Evitar antieméticos que prolongan QTc.' });
+    else if (!isNaN(qtc) && qtc > 470)
+      alerts.push({ type: 'warning', text: 'QTc prolongado (470–500 ms): Revisar medicamentos. Corregir electrolitos. Informar al equipo de anestesia para selección de fármacos.' });
+  }
+
+  // ECG suggestion
+  const ecgAvail = document.getElementById('ecg-avail').checked;
+  const rcri = (state.ci ? 1 : 0) + (state.ic ? 1 : 0) + (state.ecv ? 1 : 0) +
+               (state.dm ? 1 : 0) + (state.cr ? 1 : 0) + (state['cx-alto'] ? 1 : 0);
+  const ecgSug = document.getElementById('ecg-suggest');
+  if (!ecgAvail && rcri >= 1)
+    ecgSug.style.display = 'flex';
+  else
+    ecgSug.style.display = 'none';
+
+  // NT-proBNP suggestion
+  const ntAvail = document.getElementById('ntprobnp-avail').checked;
+  const ntSug = document.getElementById('ntprobnp-suggest');
+  if (!ntAvail && rcri >= 1)
+    ntSug.style.display = 'flex';
+  else
+    ntSug.style.display = 'none';
+
+  // Contextuales
+  if (state.mapuche)
+    alerts.push({ type: 'info', text: 'Paciente Mapuche: Verificar comprensión del consentimiento informado (ofrecer intérprete si hay barrera idiomática). Los modelos perioperatorios no han sido validados en población Mapuche — el score es una estimación basada en literatura internacional.' });
+
+  if (state.cancer)
+    alerts.push({ type: 'info', text: 'Cáncer activo: Aumenta riesgo por estado protrombótico, desnutrición y cardiotoxicidad previa. Si se desarrolla MINS postoperatorio, el pronóstico es significativamente peor (HR 4.22; Costa et al. 2021).' });
+
+  const rural = document.getElementById('ruralidad').value;
+  if (rural === 'rural-lejano' || rural === 'rural-muy-lejano')
+    alerts.push({ type: 'suggest', text: 'Paciente rural distante: Planificar alta con mayor margen de seguridad. Seguimiento telefónico 24h y 7d postoperatorio. Coordinar con establecimiento de salud local para complicaciones menores.' });
+
+  if (state.tabaco)
+    alerts.push({ type: 'suggest', text: 'Tabaquismo activo: La suspensión ≥8 semanas antes de la cirugía reduce significativamente el riesgo de complicaciones pulmonares postoperatorias. Ofrecer apoyo para cesación.' });
+
+  if (state.polimed)
+    alerts.push({ type: 'info', text: 'Polimedicación (≥5 fármacos): Revisar anticoagulantes, antiagregantes, insulina, metformina, IECA/ARA-II, beta-bloqueadores, corticoides y fármacos que prolongan QTc para manejo perioperatorio.' });
+
+  // NT-proBNP threshold alert
+  const ntAvail2 = document.getElementById('ntprobnp-avail').checked;
+  const ntVal = parseFloat(document.getElementById('ntprobnp').value) || 0;
+  const bnpVal = parseFloat(document.getElementById('bnp').value) || 0;
+  if (ntAvail2 && (ntVal >= 300 || bnpVal >= 92))
+    alerts.push({ type: 'warning', text: 'NT-proBNP ≥300 ng/L (o BNP ≥92 ng/L): Riesgo estimado de muerte o IAM a 30d: 21.8% (IC 95% 19.0–24.8%). Evaluación cardiológica preoperatoria recomendada (Duceppe et al. 2017).' });
+
+  // Riesgo > 5%: sugerir troponina postop
+  const urgencia = document.getElementById('urgencia').value;
+  const rcriBase = getBaseRisk(rcri);
+  let oddsB = rcriBase / (1 - rcriBase);
+  if (ntAvail2 && (ntVal >= 300 || bnpVal >= 92)) oddsB *= 5.41;
+  const pFinal = oddsB / (1 + oddsB);
+  if (pFinal >= 0.05)
+    alerts.push({ type: 'suggest', text: 'Riesgo calculado ≥5%: Las guías CCS 2017 recomiendan medición diaria de hs-troponina durante 48–72 horas postoperatorias en este paciente.' });
+
+  // Urgencia
+  if (urgencia === 'emergencia' || urgencia === 'salvage')
+    alerts.push({ type: 'warning', text: 'Cirugía de emergencia/salvage: Mostrar solo alertas críticas. El score numérico tiene utilidad limitada en este contexto — informa al equipo sobre el perfil de riesgo del paciente.' });
+
+  // Sugerir ASA automáticamente
+  suggestASA();
+
+  // Render
+  const container = document.getElementById('alerts-container');
+  if (alerts.length === 0) {
+    container.innerHTML = '<div class="alert-empty">Sin alertas activas para los datos ingresados.</div>';
+  } else {
+    container.innerHTML = alerts.map(a =>
+      `<div class="alert-item alert-${a.type}">${a.text}</div>`
+    ).join('');
+  }
+
+  calculate();
+}
+
+// ── ASA SUGGESTION ENGINE ─────────────────────────────────────
+let asaManualOverride = false;
+
+// Reglas de sugerencia ASA basadas en:
+// - Definiciones oficiales ASA Physical Status Classification, 2020
+// - Comorbilidades y exámenes ya ingresados en el formulario
+function suggestASA() {
+  if (asaManualOverride) return;
+
+  const reasons = [];
+  let suggestedASA = 1; // punto de partida: sano
+
+  // ── Datos del formulario ─────────────────────────────────
+  const hb    = parseFloat(document.getElementById('hb').value);
+  const pcr   = parseFloat(document.getElementById('pcr').value);
+  const pas   = parseFloat(document.getElementById('pas').value);
+  const pad   = parseFloat(document.getElementById('pad').value);
+  const spo2  = parseFloat(document.getElementById('spo2').value);
+  const imc   = parseFloat(document.getElementById('imc').value);
+  const cfs   = parseInt(document.getElementById('cfs').value);
+  const urgencia = document.getElementById('urgencia').value;
+
+  // ── REGLAS ASA II ────────────────────────────────────────
+  // DM sin insulina, HTA controlada, tabaquismo, obesidad moderada,
+  // Hb leve-moderada, EPOC leve-moderado
+  if (state.dm2) {
+    suggestedASA = Math.max(suggestedASA, 2);
+    reasons.push('DM sin insulina (ASA II: enfermedad sistémica leve, sin limitación funcional)');
+  }
+  if (state.tabaco) {
+    suggestedASA = Math.max(suggestedASA, 2);
+    reasons.push('Tabaquismo activo (ASA II)');
+  }
+  if (!isNaN(pas) && pas >= 140 && pas < 180) {
+    suggestedASA = Math.max(suggestedASA, 2);
+    reasons.push('HTA estadio 1–2 controlada (ASA II)');
+  }
+  if (!isNaN(imc) && imc >= 30 && imc < 40) {
+    suggestedASA = Math.max(suggestedASA, 2);
+    reasons.push('Obesidad grado I–II IMC ' + imc.toFixed(1) + ' (ASA II)');
+  }
+  if (!isNaN(hb) && hb >= 10 && hb < 13) {
+    suggestedASA = Math.max(suggestedASA, 2);
+    reasons.push('Anemia leve Hb ' + hb.toFixed(1) + ' g/dL (ASA II)');
+  }
+  if (state.epoc) {
+    suggestedASA = Math.max(suggestedASA, 2);
+    reasons.push('EPOC / enfermedad pulmonar crónica (mínimo ASA II, puede ser III si severo)');
+  }
+
+  // ── REGLAS ASA III ───────────────────────────────────────
+  // Cardiopatía isquémica, IC, ECV, DM con insulina,
+  // creatinina >2, EPOC severo, cáncer activo, IMC ≥40,
+  // Hb <10, PCR >50, CFS 4, HTA mal controlada
+  if (state.ci) {
+    suggestedASA = Math.max(suggestedASA, 3);
+    reasons.push('Cardiopatía isquémica (historia >3 meses: ASA III, según ASA 2020)');
+  }
+  if (state.ic) {
+    suggestedASA = Math.max(suggestedASA, 3);
+    reasons.push('Insuficiencia cardíaca (ASA III si estable, IV si descompensada)');
+  }
+  if (state.ecv) {
+    suggestedASA = Math.max(suggestedASA, 3);
+    reasons.push('Enfermedad cerebrovascular / ACV previo (ASA III, según ASA 2020)');
+  }
+  if (state.dm) {
+    suggestedASA = Math.max(suggestedASA, 3);
+    reasons.push('DM insulinorrequirente (ASA III: enfermedad sistémica severa)');
+  }
+  if (state.cr) {
+    suggestedASA = Math.max(suggestedASA, 3);
+    reasons.push('Creatinina > 2.0 mg/dL / ERC avanzada (ASA III)');
+  }
+  if (state.cancer) {
+    suggestedASA = Math.max(suggestedASA, 3);
+    reasons.push('Cáncer activo en tratamiento (ASA III como mínimo)');
+  }
+  if (!isNaN(imc) && imc >= 40) {
+    suggestedASA = Math.max(suggestedASA, 3);
+    reasons.push('Obesidad mórbida IMC ' + imc.toFixed(1) + ' ≥40 (ASA III, según ASA 2020)');
+  }
+  if (!isNaN(hb) && hb < 10 && hb >= 8) {
+    suggestedASA = Math.max(suggestedASA, 3);
+    reasons.push('Anemia moderada Hb ' + hb.toFixed(1) + ' g/dL (ASA III)');
+  }
+  if (!isNaN(pcr) && pcr > 50) {
+    suggestedASA = Math.max(suggestedASA, 3);
+    reasons.push('PCR marcadamente elevada ' + pcr.toFixed(0) + ' mg/L (proceso inflamatorio/infeccioso activo — ASA III mínimo)');
+  }
+  if (!isNaN(pas) && pas >= 180) {
+    suggestedASA = Math.max(suggestedASA, 3);
+    reasons.push('HTA estadio 3 PAS ≥180 mmHg (HTA mal controlada — ASA III, según ASA 2020)');
+  }
+  if (!isNaN(cfs) && cfs === 4) {
+    suggestedASA = Math.max(suggestedASA, 3);
+    reasons.push('CFS 4 — Vulnerable: limitación funcional sustancial (ASA III)');
+  }
+
+  // ── REGLAS ASA IV ────────────────────────────────────────
+  // IC descompensada (IC + SpO2 <90 o IC + NT-proBNP muy elevado),
+  // RCRI ≥3, SpO2 <90, Hb <8, CFS ≥6
+  const rcri = (state.ci?1:0)+(state.ic?1:0)+(state.ecv?1:0)+
+               (state.dm?1:0)+(state.cr?1:0)+(state['cx-alto']?1:0);
+
+  if (!isNaN(spo2) && spo2 < 90) {
+    suggestedASA = Math.max(suggestedASA, 4);
+    reasons.push('SpO₂ < 90% en reposo — hipoxemia severa (ASA IV: amenaza vital constante)');
+  }
+  if (!isNaN(hb) && hb < 8) {
+    suggestedASA = Math.max(suggestedASA, 4);
+    reasons.push('Anemia severa Hb ' + hb.toFixed(1) + ' g/dL < 8 (ASA IV)');
+  }
+  if (!isNaN(cfs) && cfs >= 6) {
+    suggestedASA = Math.max(suggestedASA, 4);
+    reasons.push('CFS ' + cfs + ' — Fragilidad moderada a severa (ASA IV)');
+  }
+  // IC + creatinina >2 + DM insulina (3 comorbilidades mayores simultáneas)
+  if (state.ic && state.cr && state.dm) {
+    suggestedASA = Math.max(suggestedASA, 4);
+    reasons.push('IC + ERC (creatinina >2) + DM insulina simultáneas — combinación de enfermedades que constituye amenaza vital constante (ASA IV)');
+  }
+  // IC + SpO2 reducida
+  if (state.ic && !isNaN(spo2) && spo2 < 95) {
+    suggestedASA = Math.max(suggestedASA, 4);
+    reasons.push('IC con SpO₂ ' + spo2 + '% — probable IC descompensada (ASA IV)');
+  }
+
+  // ── ASA V solo si urgencia salvage ──────────────────────
+  if (urgencia === 'salvage') {
+    suggestedASA = Math.max(suggestedASA, 5);
+    reasons.push('Cirugía salvage: paciente moribundo sin expectativa de sobrevida sin la cirugía (ASA V, según definición ASA 2020)');
+  }
+
+  // ── Mostrar sugerencia si difiere del valor actual ──────
+  const currentASA = document.getElementById('asa').value;
+  const suggestDiv = document.getElementById('asa-suggestion');
+  const suggestText = document.getElementById('asa-suggest-text');
+  const suggestReason = document.getElementById('asa-suggest-reason');
+
+  const asaLabels = {1:'I',2:'II',3:'III',4:'IV',5:'V'};
+
+  // Solo mostrar si el ASA sugerido es mayor que el actual (nunca bajar sin consultar)
+  const currentVal = parseInt(currentASA) || 0;
+  if (suggestedASA > currentVal) {
+    suggestDiv.style.display = 'block';
+    suggestText.innerHTML = `Sugerencia automática: <strong style="color:var(--mid)">ASA ${asaLabels[suggestedASA]}</strong> (actualmente ${currentVal > 0 ? 'ASA ' + asaLabels[currentVal] : 'sin asignar'})`;
+    suggestReason.innerHTML = reasons.map((r, i) => `${i+1}. ${r}`).join('<br>');
+    suggestDiv.setAttribute('data-suggested', suggestedASA);
+  } else {
+    suggestDiv.style.display = 'none';
+  }
+}
+
+function acceptASASuggestion() {
+  const suggestDiv = document.getElementById('asa-suggestion');
+  const suggested = parseInt(suggestDiv.getAttribute('data-suggested'));
+  if (suggested) {
+    document.getElementById('asa').value = suggested;
+    suggestDiv.style.display = 'none';
+    updateAlerts();
+  }
+}
+
+function asaManualChange() {
+  asaManualOverride = true;
+  document.getElementById('asa-suggestion').style.display = 'none';
+  document.getElementById('asa-manual-notice').style.display = 'block';
+  updateAlerts();
+}
+
+function resetASAManual() {
+  asaManualOverride = false;
+  document.getElementById('asa-manual-notice').style.display = 'none';
+  document.getElementById('asa').value = '';
+  suggestASA();
+  updateAlerts();
+}
+
+// ── INIT ──────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  // Set escaleras as "sí puede" by default (active = puede subir)
+  state.escaleras = true;
+  document.getElementById('f-escaleras').classList.add('active');
+  calculate();
+});
+</script>
+</body>
+</html>
